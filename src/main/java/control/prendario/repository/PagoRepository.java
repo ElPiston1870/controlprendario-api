@@ -1,16 +1,30 @@
 package control.prendario.repository;
 
 import control.prendario.model.Pago;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
-public interface PagoRepository extends JpaRepository<Pago, Long> {
+public interface PagoRepository extends JpaRepository<Pago, Long>, JpaSpecificationExecutor<Pago> {
+
+    @Override
+    @EntityGraph(attributePaths = {"prestamo.cliente", "prestamo.vehiculo"})
+    Page<Pago> findAll(Specification<Pago> consulta, Pageable pageable);
+
+    @EntityGraph(attributePaths = {"prestamo.cliente", "prestamo.vehiculo"})
+    Optional<Pago> findByIdPago(Long idPago);
+
     List<Pago> findByPrestamoIdPrestamoOrderByFechaPagoDesc(Long idPrestamo);
 
     @Query("SELECT p FROM Pago p WHERE p.prestamo.cliente.nombres LIKE %:termino% " +

@@ -2,14 +2,24 @@ package control.prendario.repository;
 
 import control.prendario.model.EstadoPrestamo;
 import control.prendario.model.Prestamo;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-public interface PrestamoRepository extends JpaRepository<Prestamo, Long> {
+public interface PrestamoRepository extends JpaRepository<Prestamo, Long>, JpaSpecificationExecutor<Prestamo> {
+
+    @Override
+    @EntityGraph(attributePaths = {"cliente", "vehiculo"})
+    Page<Prestamo> findAll(Specification<Prestamo> consulta, Pageable pageable);
+
 
     @Query("SELECT p FROM Prestamo p JOIN p.cliente c " +
             "WHERE LOWER(c.nombres) LIKE LOWER(CONCAT('%', :termino, '%')) " +
